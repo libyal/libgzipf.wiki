@@ -1,1 +1,12 @@
-Welcome to the libgzipf wiki!
+libgzipf is a library to access the GZIP file format.
+
+Project information:
+
+* Status: experimental
+* Licence: LGPLv3+
+
+For more information see:
+
+* [How to build from source](https://github.com/libyal/libgzipf/wiki/Building)
+* [Downloads](https://github.com/libyal/libgzipf/releases)
+* [Documentation](https://github.com/libyal/libgzipf/tree/master/documentation)

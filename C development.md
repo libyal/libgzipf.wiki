@@ -6,7 +6,7 @@ Most of the API functions return 1 if successful or -1 on error.
 
 The close function is an exception since it returns 0 if successful or -1 on error.
 
-More details about the return values for each API function can be found in [libgzipf.h](https://github.com/libyal/libgzipf/blob/master/include/libgzipf.h.in)
+More details about the return values for each API function can be found in [libgzipf.h](https://github.com/libyal/libgzipf/blob/main/include/libgzipf.h.in)
 
 # Examples
 
@@ -66,7 +66,7 @@ The function will also close the file if it was opened.
 ### Open file
 
 ```
-filename = "calc.gzipf";
+filename = "first.gz";
 
 if( libgzipf_file_open(file, filename, LIBGZIPF_OPEN_READ, &error) != 1 )
 {

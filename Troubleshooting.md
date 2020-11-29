@@ -61,3 +61,28 @@ This enables the library to output a lot of format debug information when enable
 
 Also see: [Building](https://github.com/libyal/libgzipf/wiki/Building)
 
+## Crashes
+These are errors when running one of the gzipftools.
+
+If you want to report one of these please include the back trace.
+
+### GNU Compiler Collection (GCC)
+Compile libgzipf with debug symbols:
+```
+CPPCFLAGS=-g ./configure --enable-shared=no
+make
+```
+
+Run the crashing tool with a debugger, e.g.:
+```
+gdb --ex r --args gzipfinfo first.gz
+```
+
+Generate a back trace:
+```
+bt
+```
+
+### Microsoft Visual Studio
+Build the executables using the VSDebug configuration and run the command via the Visual Studio debugger.
+

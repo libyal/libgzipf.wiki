@@ -11,7 +11,10 @@ The libgzipf source code can be build with different compilers:
 
 Or directly packaged with different package managers:
 
+* [Using Debian package tools (DEB)](Building#using-debian-package-tools-deb)
+* [Using RedHat package tools (RPM)](Building#using-redhat-package-tools-rpm)
 * [Using macOS pkgbuild](Building#using-macos-pkgbuild)
+* [Using setup.py](Building#using-setuppy)
 
 # Getting the source
 ## Source distribution package
@@ -74,6 +77,7 @@ Since Microsoft Visual Studio does not come with a Unix shell or equivalent you'
 git clone https://github.com/libyal/libgzipf.git
 cd libgzipf\
 .\synclibs.ps1
+.\synczlib.ps1
 .\autogen.ps1
 ```
 
@@ -83,6 +87,9 @@ Before you build the libgzipf source code using the GNU Compiler Collection (GCC
 
 * On a Linux system make sure you have build-essential (Debian-based) or the Development Tools (RedHat-based) packages installed.
 * On a macOS system make sure you have XCode (with command line tools) or MacPorts (or equivalent) installed.
+
+Also make sure to have the following dependencies including source headers installed:
+* zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
 
 To build the libgzipf source code change into the source directory and run the following commands:
 ```
@@ -121,6 +128,37 @@ To make a static library add --enable-shared=no to configure, .e.g:
 ./configure --enable-shared=no
 ```
 
+## Static executables
+Some distributions provide separate packages for static versions of libraries. Make sure you have a static versions of:
+
+* glibc
+* zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+
+To make static executables add --enable-static-executables=yes to configure, .e.g:
+```
+./configure --enable-static-executables=yes
+```
+
+Check if the executables can be run.
+
+Disable multi-thread support with `--enable-multi-threading-support=no` if you get an error similar to:
+```
+libcthreads_read_write_lock_grab_for_write: unable to lock read/write lock for write with error: Deadlock condition detected.
+```
+
+## Python-bindings
+To compile the Python-bindings you'll need the Python development files.
+
+Make sure that on:
+
+* a Linux machine, you have python-dev (Debian-based) or python-devel (RedHat-based) installed.
+* a macOS machine, XCode if you're using a different Python source tree see macOS notes below.
+
+Adding --enable-python when running ./configure will enable the Python-bindings to be build.
+```
+./configure --enable-python
+```
+
 ## Cygwin
 If you want to use Cygwin to build libgzipf make sure to have the following packages installed:
 
@@ -128,15 +166,21 @@ If you want to use Cygwin to build libgzipf make sure to have the following pack
 * automake
 * binutils
 * gcc-core
-* gettext
+* gcc-g++
+* gettext-devel
 * libiconv
 * libtool
 * make
 * pkg-config
+* zlib-devel (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
 
 After following the GNU Compiler Collection (GCC) build instructions you should end up with the following DLL:
 ```
 libgzipf/.libs/cyggzipf-0.dll
+```
+And the following executables:
+```
+gzipftools/.libs/gzipfinfo.exe
 ```
 
 
@@ -148,41 +192,27 @@ To be able to use the DLL on other systems than the build system you'll also nee
 * cygwin1.dll
 
 ## macOS
-### Universal binary
-With XCode you can build a macOS universal binary to run on multiple architectures. The supported architectures and exact command differs per version of macOS.
-
-#### Mac OS X 10.4
-E.g. on Mac OS X 10.4 to build an PPC and Intel 32-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.4u.sdk -arch ppc -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.6
-E.g. on Mac OS X 10.6 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Developer/SDKs/MacOSX10.6.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
-#### Mac OS X 10.7
-E.g. on Mac OS X 10.7 to build an Intel 32-bit and 64-bit multi binary, run the following commands:
-```
-CFLAGS="-isysroot /Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-LDFLAGS="-Wl,-syslibroot,/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX10.7.sdk -arch x86_64 -arch i386" \
-./configure --disable-dependency-tracking
-make
-make install
-```
-
 ### libtoolize
 If you find that libtoolize is missing use glibtoolize instead.
+
+### Python-bindings
+macOS comes with multiple platform specific build Python versions. If you install a different version of Python on macOS make sure that when building and running the Python-bindings you're using the correct version otherwise it will likely result in one of the following errors:
+```
+Fatal Python error: Interpreter not initialized (version mismatch?)
+```
+
+```
+Fatal Python error: PyThreadState_Get: no current thread
+```
+
+To build against a specific version you can tell configure where to look:
+```
+CFLAGS=-I/Library/Frameworks/Python.framework/Versions/2.7/include/ \
+LDFLAGS=-L/Library/Frameworks/Python.framework/Versions/2.7/lib/ \
+./configure --enable-python --with-pyprefix
+```
+
+Adding --with-pyprefix tells configure to use Python to determine where to install the Python-bindings.
 
 ## Sun Solaris
 To build libgzipf on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin are defined in the PATH environment variable.
@@ -190,7 +220,7 @@ To build libgzipf on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin ar
 # Using Minimalist GNU for Windows (MinGW)
 To compile libgzipf using MinGW you'll need:
 * MinGW
-
+* MinGW build of zlib library and source headers (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
 
 To build use:
 ```
@@ -237,6 +267,11 @@ CFLAGS=-DWINVER=0x0501 ./configure --host=i386-mingw32 --enable-winapi=yes
 You should end up with the following DLL:
 ```
 libgzipf/.libs/libgzipf-1.dll
+```
+
+And the following executables:
+```
+gzipftools/.libs/gzipfinfo.exe
 ```
 
 
@@ -318,6 +353,10 @@ Also see the section: Microsoft Visual Studio 2010 express and 64-bit compilatio
 Note that if you want to build libgzipf from source checked out of git with Visual Studio make sure the autotools are able to make a distribution package of libgzipf before trying to build it.
 You can create distribution package by running: "make dist".
 
+To compile libgzipf using Microsoft Visual Studio you'll need:
+
+* zlib (for DEFLATE compression support)
+
 
 ## Verbose and debug output
 To troubleshoot issues or for low-level format analysis libgzipf supports verbose and debug output.
@@ -332,6 +371,25 @@ Add the following definitions:
 #define HAVE_VERBOSE_OUTPUT     1
 #define HAVE_DEBUG_OUTPUT       1
 ```
+
+## zlib
+Download the latest zlib source distribution package including from the zlib project site: https://zlib.net/.
+Extract the contents of the zlib source distribution package to the directory containing the libgzipf-```<version>``` directory.
+Normally the extracted zlib source directory will have a version number e.g. zlib-1.2.8, to remain version independent rename the directory to zlib.
+
+## Python-bindings
+To compile the pygzipf Python-bindings you'll need the Python development files which are part of the Python.org windows installer package.
+
+The Microsoft Visual Studio files are configured to look in:
+```
+C:\Python2.7\
+```
+
+If you want to have the Python development files in a different location you'll have to change the pygzipf Microsoft Visual Studio settings.
+
+Note that the VSDebug build of the Python-bindings will fail since the Python development files do not come with python2.7_d.lib.
+
+If you do not intend to build the Python-bindings you can safely ignore build errors regarding: pygzipf.
 
 ## Building
 Open the file:
@@ -371,6 +429,10 @@ Make sure you use define LIBGZIPF_DLL_IMPORT before including <libgzipf.h>.
 
 To be able to use the DLL on other systems than the build system you'll also need to provide:
 * the Microsoft Visual C++ Run-Time DLL (part of the Visual C++ Redistributable package)
+libgzipf.dll is dependent on:
+* zlib.dll
+
+These DLLs can be found in the same directory as libgzipf.dll.
 
 ## 64-bit with Microsoft Visual Studio express
 To build a 64-bit version of libgzipf with Microsoft Visual Studio
@@ -418,6 +480,73 @@ msvscpp-convert.py --extend-with-x64 --output-format 2010 msvscpp\libgzipf.sln
 This will create a subdirectory named vs2010 which contains the Visual Studio
 2010 solution files.
 
+# Using Debian package tools (DEB)
+
+To build libgzipf using the Debian package tools make sure you have the following packages installed:
+```
+sudo apt install build-essential debhelper fakeroot autotools-dev zlib1g-dev python-dev python-setuptools python3-dev python3-setuptools
+```
+
+If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
+
+To build the Debian packages change into the source directory and run:
+```
+cp -rf dpkg debian
+dpkg-buildpackage -rfakeroot
+```
+
+This will create the following files in the parent directory:
+```
+libgzipf_<version>-1_<arch>.deb
+libgzipf-dev_<version>-1_<arch>.deb
+libgzipf-python_<version>-1_<arch>.deb
+libgzipf-python3_<version>-1_<arch>.deb
+libgzipf-tools_<version>-1_<arch>.deb
+```
+
+To install, e.g. the library:
+```
+sudo dpkg -i libgzipf_<version>-1_<arch>.deb
+```
+
+## Troubleshooting
+
+```
+dpkg-source: error: can't build with source format '3.0 (quilt)': no upstream tarball' found at ../libgzipf-<version>.orig.tar.{bz2,gz,lzma,xz}
+```
+
+This means dpkg-buildpackage cannot find the source distribution package. Make sure it is provided as:
+```
+../libgzipf-<version>.orig.tar.gz
+```
+
+# Using RedHat package tools (RPM)
+To build libgzipf using the RedHat package tools make sure you have the following packages installed:
+```
+dnf install rpm-build zlib-devel python-devel python3-devel
+```
+
+To build:
+```
+mv libgzipf-experimental-<version>.tar.gz libgzipf-<version>.tar.gz
+rpmbuild -ta libgzipf-<version>.tar.gz
+```
+
+This will create the following files in the rpmbuild directory:
+```
+~/rpmbuild/RPMS/<arch>/libgzipf-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libgzipf-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libgzipf-python-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libgzipf-python3-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libgzipf-tools-<version>-1.<arch>.rpm
+~/rpmbuild/SRPMS/libgzipf-<version>-1.src.rpm
+```
+
+To install, e.g. the library:
+```
+sudo rpm -ivh libgzipf-<version>-1.<arch>.rpm
+```
+
 # Using macOS pkgbuild
 pkgbuild can be used to create a macOS package.
 
@@ -425,7 +554,7 @@ The following instructions show how to build libgzipf.pkg and libgzipf.dmg from 
 
 First build libgzipf:
 ```
-./configure --prefix=/usr/local
+./configure --prefix=/usr/local --enable-python --with-pyprefix
 make
 ```
 
@@ -439,7 +568,7 @@ make install DESTDIR=$PWD/tmp
 This will make sure that library paths in the dylib file is set correctly for distribution.
 This is not the case when you use:
 ```
-./configure --prefix=$PWD/tmp
+./configure --prefix=$PWD/tmp --enable-python --with-pyprefix
 ```
 
 You can check the library paths in the dylib by running:
@@ -455,7 +584,7 @@ $PWD/tmp/
 If you are planning to distribute libgzipf.pkg make sure it contains a copy of LGPL license:
 ```
 mkdir -p $PWD/tmp/usr/share/doc/libgzipf
-cp AUTHORS COPYING NEWS README $PWD/tmp/usr/share/doc/libgzipf
+cp AUTHORS COPYING COPYING.LESSER NEWS README $PWD/tmp/usr/share/doc/libgzipf
 ```
 
 To create the package (directory):
@@ -466,5 +595,18 @@ pkgbuild --root $PWD/tmp --identifier com.github.libyal.libgzipf --version <vers
 To create a distributable disk image:
 ```
 hdiutil create ../libgzipf-<version>.dmg -srcfolder ../libgzipf-<version>.pkg -fs HFS+
+```
+
+# Using setup.py
+setup.py can be used to create a Python-binding only build.
+
+```
+python setup.py build
+sudo python setup.py install
+```
+
+For more details see:
+```
+python setup.py --help
 ```
 

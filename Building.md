@@ -34,6 +34,7 @@ libgzipf-<version>
 ```
 
 ## Git
+
 **Note that the git repository holds the development version of the source code.**
 
 **If you are not developing it is recommended that you download a source distribution package instead.**
@@ -59,12 +60,21 @@ cd libgzipf/
 The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
 
 ### Debian/Ubuntu
+
 On Debian based Linux distributions such as Ubuntu install the following packages:
 ```
 sudo apt install git autoconf automake autopoint libtool pkg-config
 ```
 
+### Fedora
+
+On Fedora based Linux distributions install the following packages:
+```
+sudo dnf install git autoconf automake gettext-devel libtool pkg-config
+```
+
 ### macOS
+
 On macOS the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
 Install the following packages:
 ```
@@ -72,6 +82,7 @@ sudo port install git autoconf automake gettext libtool pkgconfig
 ```
 
 ### Microsoft Visual Studio
+
 Since Microsoft Visual Studio does not come with a Unix shell or equivalent you'll need to use the Windows PowerShell scripts instead:
 ```
 git clone https://github.com/libyal/libgzipf.git
@@ -90,6 +101,11 @@ Before you build the libgzipf source code using the GNU Compiler Collection (GCC
 
 Also make sure to have the following dependencies including source headers installed:
 * zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+
+If you want to be able to use gzipfmount, make sure that:
+
+* on a Linux system you have libfuse-dev (Debian-based) or fuse-devel (RedHat-based) installed.
+* on a macOS system, you have OSXFuse (http://osxfuse.github.com/) installed.
 
 To build the libgzipf source code change into the source directory and run the following commands:
 ```
@@ -133,6 +149,7 @@ Some distributions provide separate packages for static versions of libraries. M
 
 * glibc
 * zlib (for DEFLATE compression support) (optional but recommended, can be disabled by --with-zlib=no)
+* fuse (optional, can be disabled by --with-libfuse=no)
 
 To make static executables add --enable-static-executables=yes to configure, .e.g:
 ```
@@ -151,7 +168,7 @@ To compile the Python-bindings you'll need the Python development files.
 
 Make sure that on:
 
-* a Linux machine, you have python-dev (Debian-based) or python-devel (RedHat-based) installed.
+* a Linux machine, you have python3-dev (Debian-based) or python3-devel (RedHat-based) installed.
 * a macOS machine, XCode if you're using a different Python source tree see macOS notes below.
 
 Adding --enable-python when running ./configure will enable the Python-bindings to be build.
@@ -181,6 +198,7 @@ libgzipf/.libs/cyggzipf-0.dll
 And the following executables:
 ```
 gzipftools/.libs/gzipfinfo.exe
+gzipftools/.libs/gzipfmount.exe
 ```
 
 
@@ -272,55 +290,13 @@ libgzipf/.libs/libgzipf-1.dll
 And the following executables:
 ```
 gzipftools/.libs/gzipfinfo.exe
+gzipftools/.libs/gzipfmount.exe
 ```
 
 
 To install libgzipf and tools in the MinGW build tree use:
 ```
 sudo make install
-```
-
-## Using MSYS-MinGW
-MSYS-MinGW provides means to run configure on Windows.
-
-### Installing MSYS-MinGW
-Download mingw-get from http://www.mingw.org/ 
-
-Install mingw-get, you'll only need the command line interface.
-
-More information can be found [here](http://www.mingw.org/wiki/InstallationHOWTOforMinGW).
-
-Start a command prompt and change into the MinGW binaries directory:
-```
-cmd.exe
-cd C:\mingw\bin\
-```
-
-To install the required MinGW and MSYS packages run:
-```
-mingw-get install binutils mingw-runtime w32api libgmp libmpc libiconv pthreads gettext libz gcc-core mingw32-make msys
-```
-
-### Building with MSYS-MinGW
-Start the MSYS shell:
-```
-C:\MinGW\msys\1.0\msys.bat
-```
-
-Make sure the MinGW directory is mounted, otherwise run the following command to mount:
-```
-mkdir /mingw
-mount C:\\MinGW /mingw
-```
-
-**Note: make sure to use the the double \\ and that /mingw has no trailing /**
-
-To build use:
-```
-tar xfv libgzipf-experimental-<version>.tar.gz
-cd libgzipf-<version>/
-CPPFLAGS=-DWINVER=0x0501 ./configure --prefix=/mingw
-make
 ```
 
 ## Using the DLL
@@ -357,6 +333,9 @@ To compile libgzipf using Microsoft Visual Studio you'll need:
 
 * zlib (for DEFLATE compression support)
 
+If you want to be able to use gzipfmount you'll need Dokan library see the corresponding section below.
+Otherwise ignore or remove the dokan_dll and gzipfmount Visual Studio project files.
+
 
 ## Verbose and debug output
 To troubleshoot issues or for low-level format analysis libgzipf supports verbose and debug output.
@@ -376,6 +355,10 @@ Add the following definitions:
 Download the latest zlib source distribution package including from the zlib project site: https://zlib.net/.
 Extract the contents of the zlib source distribution package to the directory containing the libgzipf-```<version>``` directory.
 Normally the extracted zlib source directory will have a version number e.g. zlib-1.2.8, to remain version independent rename the directory to zlib.
+
+## Dokan library
+Get the Dokan from: http://dokan-dev.github.io and install the library and
+driver.
 
 ## Python-bindings
 To compile the pygzipf Python-bindings you'll need the Python development files which are part of the Python.org windows installer package.
@@ -484,7 +467,7 @@ This will create a subdirectory named vs2010 which contains the Visual Studio
 
 To build libgzipf using the Debian package tools make sure you have the following packages installed:
 ```
-sudo apt install build-essential debhelper fakeroot autotools-dev zlib1g-dev python-dev python-setuptools python3-dev python3-setuptools
+sudo apt install build-essential debhelper fakeroot autotools-dev zlib1g-dev libfuse-dev python-dev python-setuptools python3-dev python3-setuptools
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
@@ -523,7 +506,7 @@ This means dpkg-buildpackage cannot find the source distribution package. Make s
 # Using RedHat package tools (RPM)
 To build libgzipf using the RedHat package tools make sure you have the following packages installed:
 ```
-dnf install rpm-build zlib-devel python-devel python3-devel
+dnf install rpm-build zlib-devel fuse-devel python-devel python3-devel
 ```
 
 To build:

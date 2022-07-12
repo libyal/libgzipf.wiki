@@ -9,5 +9,5 @@ For more information see:
 
 * [How to build from source](https://github.com/libyal/libgzipf/wiki/Building)
 * [Downloads](https://github.com/libyal/libgzipf/releases)
-* [Documentation](https://github.com/libyal/libgzipf/tree/master/documentation)
+* [Documentation](https://github.com/libyal/libgzipf/tree/main/documentation)
 
